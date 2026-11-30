@@ -1,11 +1,16 @@
+"use client";
+
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import PDFViewer from "../components/PDFViewer";
+import dynamic from "next/dynamic";
+
+const PDFViewer = dynamic(() => import("../components/PDFViewer"), { ssr: false });
 
 function PreviewPage() {
-  const { id } = useParams();
-  const navigate = useNavigate();
+  const params = useParams<{ id: string }>();
+  const id = params?.id ? decodeURIComponent(params.id) : undefined;
+  const router = useRouter();
   const certificateId = id || "Not provided";
   const [certificateBlob, setCertificateBlob] = useState<Blob>();
   const [certificateImg, setCertificateImg] = useState<string>("");
@@ -22,7 +27,7 @@ function PreviewPage() {
         setError("");
 
         const response = await fetch(
-          `${import.meta.env.VITE_PUBLIC_BACKEND_API}/certificate/${encodeURIComponent(certificateId)}/preview`,
+          `${process.env.NEXT_PUBLIC_BACKEND_API}/certificate/${encodeURIComponent(certificateId)}/preview`,
           { signal: controller.signal },
         );
 
@@ -86,7 +91,7 @@ function PreviewPage() {
               {error}
             </p>
             <button
-              onClick={() => navigate("/")}
+              onClick={() => router.push("/")}
               className="h-[36px] px-6 rounded-[3px] border-none bg-[#F47624] text-white text-[14px] font-medium cursor-pointer transition-colors hover:bg-[#E36614]"
             >
               Try another ID

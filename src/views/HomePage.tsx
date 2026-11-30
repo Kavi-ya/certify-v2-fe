@@ -1,15 +1,18 @@
+"use client";
+
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function HomePage() {
   const [certId, setCertId] = useState("");
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const handleVerify = (e: React.FormEvent) => {
     e.preventDefault();
     const t = certId.trim();
     if (!t) return;
-    navigate(`/certificates/${encodeURIComponent(t)}`);
+    router.push(`/certificates/${encodeURIComponent(t)}`);
   };
 
   return (
@@ -49,7 +52,7 @@ export default function HomePage() {
       </form>
 
       <Link
-        to="/badges/verify"
+        href="/badges/verify"
         className="mt-4.5 text-[12px] text-[#8C8C8C] no-underline transition-colors hover:text-[#F47624]"
       >
         Have a badge ID? Verify a badge

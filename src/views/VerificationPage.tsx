@@ -1,11 +1,13 @@
+"use client";
+
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 
 function VerificationPage() {
     const [mode, setMode] = useState<"certificate" | "badge">("certificate");
     const [certificateId, setCertificateId] = useState("");
     const [badgeId, setBadgeId] = useState("");
-    const navigate = useNavigate();
+    const router = useRouter();
 
     const isCert = mode === "certificate";
 
@@ -13,11 +15,11 @@ function VerificationPage() {
         if (isCert) {
             const trimmed = certificateId.trim();
             if (!trimmed) return;
-            navigate(`/certificates/${encodeURIComponent(trimmed)}`);
+            router.push(`/certificates/${encodeURIComponent(trimmed)}`);
         } else {
             const trimmed = badgeId.trim();
             if (!trimmed) return;
-            navigate(`/badges/verify`, { state: { badgeId: trimmed } });
+            router.push(`/badges/verify?id=${encodeURIComponent(trimmed)}`);
         }
     };
 

@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import authFetch from "../../lib/authFetch";
 
 interface Template {
@@ -65,7 +67,7 @@ export default function IssueBadgePage() {
       try {
         setTemplatesLoading(true);
         const res = await authFetch(
-          `${import.meta.env.VITE_PUBLIC_BACKEND_API}/admin/badge-templates`,
+          `${process.env.NEXT_PUBLIC_BACKEND_API}/admin/badge-templates`,
         );
         if (!res.ok) throw new Error("Could not load badge templates");
         const data = (await res.json()) as { badge_templates?: Template[] };
@@ -126,7 +128,7 @@ export default function IssueBadgePage() {
       });
 
       const res = await authFetch(
-        `${import.meta.env.VITE_PUBLIC_BACKEND_API}/admin/add/badge`,
+        `${process.env.NEXT_PUBLIC_BACKEND_API}/admin/add/badge`,
         {
           method: "POST",
           body: JSON.stringify(payload),
@@ -192,8 +194,7 @@ export default function IssueBadgePage() {
           <div className="flex gap-2.25 flex-col">
             <Link
               id="view-badge-link"
-              to="/badges/verify"
-              state={{ badgeId: issuedId }}
+              href={`/badges/verify?id=${encodeURIComponent(issuedId)}`}
               className="block py-2.25 rounded-lg text-white font-bold no-underline text-[13px] bg-[#F47624] font-['Poppins',system-ui,sans-serif] shadow-[0_4px_14px_rgba(244,118,36,0.2)]"
             >
               Verify Badge →

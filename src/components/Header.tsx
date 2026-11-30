@@ -1,4 +1,7 @@
-import { Link, useLocation } from "react-router-dom";
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ExternalLink, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { displayName } from "../lib/auth";
@@ -13,7 +16,7 @@ const ADMIN_ROUTES = [
 
 export default function Header() {
   const { user, loading, isAdmin, signOut, promptSignIn } = useAuth();
-  const { pathname } = useLocation();
+  const pathname = usePathname();
   const onPreview = pathname.startsWith("/certificates/");
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -39,7 +42,7 @@ export default function Header() {
     >
       <div className="max-w-[1760px] mx-auto flex items-center justify-between px-3 sm:px-[45px] h-[54px] sm:h-[90px]">
         <Link
-          to="/"
+          href="/"
           className="flex items-center shrink-0"
           aria-label="SLIIT Mozilla Club home"
         >
@@ -53,7 +56,7 @@ export default function Header() {
         <div className="flex items-center gap-3 sm:gap-9 font-['Poppins',system-ui,sans-serif]">
           {onPreview && (
             <Link
-              to="/"
+              href="/"
               id="header-home-link"
               aria-label="Home"
               className="flex items-center text-[#F47624] transition-opacity hover:opacity-80"
@@ -104,7 +107,7 @@ export default function Header() {
                     return (
                       <Link
                         key={route.to}
-                        to={route.to}
+                        href={route.to}
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
                         className={`block py-[3px] text-[12px] no-underline transition-colors hover:text-[#F47624] ${active ? "text-[#F47624]" : "text-[#8C8C8C]"}`}

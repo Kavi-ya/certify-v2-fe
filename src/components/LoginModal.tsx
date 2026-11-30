@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { Loader2, X } from "lucide-react";
 import { AuthError } from "../lib/auth";

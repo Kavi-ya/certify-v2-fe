@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import authFetch from "../../lib/authFetch";
 
 interface Template {
@@ -69,7 +71,7 @@ export default function IssueCertificatePage() {
       try {
         setTemplatesLoading(true);
         const res = await authFetch(
-          `${import.meta.env.VITE_PUBLIC_BACKEND_API}/admin/templates`,
+          `${process.env.NEXT_PUBLIC_BACKEND_API}/admin/templates`,
         );
         if (!res.ok) throw new Error("Could not load templates");
         const data = (await res.json()) as
@@ -136,7 +138,7 @@ export default function IssueCertificatePage() {
       });
 
       const res = await authFetch(
-        `${import.meta.env.VITE_PUBLIC_BACKEND_API}/admin/add/certificate`,
+        `${process.env.NEXT_PUBLIC_BACKEND_API}/admin/add/certificate`,
         {
           method: "POST",
           body: JSON.stringify(payload),
@@ -205,7 +207,7 @@ export default function IssueCertificatePage() {
           <div className="flex gap-2.25 flex-col">
             <Link
               id="view-certificate-link"
-              to={`/certificates/${encodeURIComponent(issuedId)}`}
+              href={`/certificates/${encodeURIComponent(issuedId)}`}
               className="block py-2.25 rounded-lg text-white font-bold no-underline text-[13px] bg-[#F47624] font-['Poppins',system-ui,sans-serif] shadow-[0_4px_14px_rgba(244,118,36,0.2)]"
             >
               View Certificate →

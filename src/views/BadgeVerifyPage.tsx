@@ -1,5 +1,8 @@
+"use client";
+
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate, Link } from "react-router-dom";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, CheckCircle } from "lucide-react";
 
 interface BadgeData {
@@ -19,9 +22,9 @@ interface BadgeData {
 }
 
 export default function BadgeVerifyPage() {
-    const location = useLocation();
-    const navigate = useNavigate();
-    const stateBadgeId = location.state?.badgeId as string | undefined;
+    const searchParams = useSearchParams();
+    const router = useRouter();
+    const stateBadgeId = searchParams.get("id") ?? undefined;
 
     const [badgeIdInput, setBadgeIdInput] = useState(stateBadgeId || "");
     const [badgeData, setBadgeData] = useState<BadgeData | null>(null);
@@ -41,7 +44,7 @@ export default function BadgeVerifyPage() {
             setBadgeData(null);
 
             const response = await fetch(
-                `${import.meta.env.VITE_PUBLIC_BACKEND_API}/badge/preview/${encodeURIComponent(idToVerify)}`
+                `${process.env.NEXT_PUBLIC_BACKEND_API}/badge/preview/${encodeURIComponent(idToVerify)}`
             );
 
             if (!response.ok) {
@@ -60,7 +63,7 @@ export default function BadgeVerifyPage() {
             } else {
                 setError("Invalid response from server.");
             }
-        } catch (err) {
+        } catch {
             setError("An error occurred while connecting to the server.");
         } finally {
             setLoading(false);
@@ -69,6 +72,7 @@ export default function BadgeVerifyPage() {
 
     useEffect(() => {
         if (stateBadgeId) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect -- verify the ?id= passed in the URL
             verifyBadge(stateBadgeId);
         }
     }, [stateBadgeId]);
@@ -77,12 +81,12 @@ export default function BadgeVerifyPage() {
     useEffect(() => {
         if (countdown === null) return;
         if (countdown === 0) {
-            navigate("/");
+            router.push("/");
             return;
         }
         const timer = setTimeout(() => setCountdown((c) => (c !== null ? c - 1 : null)), 1000);
         return () => clearTimeout(timer);
-    }, [countdown, navigate]);
+    }, [countdown, router]);
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
@@ -103,7 +107,7 @@ export default function BadgeVerifyPage() {
                         Enter a badge ID to confirm its authenticity.
                     </p>
                 </div>
-                <Link id="back-to-home-link" to="/" className="btn-ghost">
+                <Link id="back-to-home-link" href="/" className="btn-ghost">
                     ← Back
                 </Link>
             </div>

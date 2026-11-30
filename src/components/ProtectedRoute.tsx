@@ -1,13 +1,16 @@
+"use client";
+
 import { Loader2, Lock, ShieldAlert } from "lucide-react";
-import { Link, Outlet } from "react-router-dom";
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { ADMIN_ROLE } from "../lib/auth";
 import { useAuth } from "../lib/useAuth";
 
 /**
- * Layout route that gates the admin pages. The backend rejects these calls
+ * Wraps the admin pages (see app/admin/layout.tsx). The backend rejects these calls
  * anyway; this stops the UI from rendering a form that can only 401.
  */
-export default function ProtectedRoute() {
+export default function ProtectedRoute({ children }: Readonly<{ children: ReactNode }>) {
     const { user, loading, isAdmin, promptSignIn } = useAuth();
 
     if (loading) {
@@ -46,7 +49,7 @@ export default function ProtectedRoute() {
                 message={`You're signed in, but this account is missing the "${ADMIN_ROLE}" role. Ask a club admin to grant it.`}
                 action={
                     <Link
-                        to="/"
+                        href="/"
                         className="px-5 py-2.5 bg-moz-orange rounded-lg font-bold text-[0.875rem] text-white no-underline shadow-[0_4px_14px_rgba(244,118,36,0.3)] transition-[background,transform] duration-[0.18s] hover:bg-[#d96810] hover:-translate-y-[1px]"
                     >
                         Back to Home
@@ -56,7 +59,7 @@ export default function ProtectedRoute() {
         );
     }
 
-    return <Outlet />;
+    return <>{children}</>;
 }
 
 function Gate({
