@@ -1,4 +1,4 @@
-# Certify v2 — Frontend
+# Certify v2 - Frontend
 
 Certificate and badge verification for the SLIIT Mozilla Campus Club, built with **Next.js (App Router)**, React 19, TypeScript and Tailwind CSS v4.
 
