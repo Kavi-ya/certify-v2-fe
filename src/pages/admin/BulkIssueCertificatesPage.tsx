@@ -92,7 +92,10 @@ export default function BulkIssueCertificatesPage() {
       .then(async (res) => {
         if (!res.ok) throw new Error(String(res.status));
         const body = (await res.json()) as { templates?: Template[] };
-        setTemplates(Array.isArray(body.templates) ? body.templates : []);
+        const list = Array.isArray(body.templates) ? body.templates : [];
+        setTemplates(list);
+        // Drop a ?template_id= preselection that isn't a known template.
+        setTemplateId((prev) => (list.some((t) => String(t.id) === prev) ? prev : ""));
         setTemplatesState("ready");
       })
       .catch((err: unknown) => {
