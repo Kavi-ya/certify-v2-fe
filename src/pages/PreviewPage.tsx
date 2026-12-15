@@ -247,7 +247,32 @@ function PreviewPage() {
 
         {!loading && !error && (
           <>
-            {verification && <CertificateVerificationPanel certificate={verification} />}
+            {/* The certificate itself comes first; its details follow below. */}
+            {certificateImg && !isRevoked && (
+              <>
+                <div className="w-full h-[min(46.5vw,450px)] min-h-[165px]">
+                  <PDFViewer url={certificateImg} />
+                </div>
+
+                <button
+                  id="download-certificate-button"
+                  onClick={handleDownload}
+                  className="mt-6 sm:mt-8 w-full max-w-[315px] h-[42px] sm:h-[51px] rounded-[3px] border-none bg-[#F47624] text-white text-[15px] sm:text-[21px] font-medium cursor-pointer transition-colors hover:bg-[#E36614] active:scale-[0.99]"
+                >
+                  Download as PDF
+                </button>
+              </>
+            )}
+
+            {previewError && !isRevoked && (
+              <p
+                role="status"
+                className="m-0 w-full flex items-start gap-2 py-3 px-4.5 bg-[#FFF8F3] text-[#A35214] rounded-[4px] border border-[#F7D3B8] text-[13px]"
+              >
+                <AlertCircle size={15} className="shrink-0 mt-[2px]" />
+                {previewError}
+              </p>
+            )}
 
             {revokedWithoutDetails && (
               <p
@@ -259,30 +284,16 @@ function PreviewPage() {
               </p>
             )}
 
-            {previewError && !isRevoked && (
-              <p
-                role="status"
-                className="m-0 mt-5 flex items-start gap-2 py-3 px-4.5 bg-[#FFF8F3] text-[#A35214] rounded-[4px] border border-[#F7D3B8] text-[13px]"
+            {verification && (
+              <div
+                className={`w-full ${
+                  (certificateImg && !isRevoked) || (previewError && !isRevoked)
+                    ? "mt-8 sm:mt-10"
+                    : ""
+                }`}
               >
-                <AlertCircle size={15} className="shrink-0 mt-[2px]" />
-                {previewError}
-              </p>
-            )}
-
-            {certificateImg && !isRevoked && (
-              <>
-                <div className={`w-full h-[min(46.5vw,450px)] min-h-[165px] ${verification ? "mt-6 sm:mt-8" : ""}`}>
-                  <PDFViewer url={certificateImg} />
-                </div>
-
-                <button
-                  id="download-certificate-button"
-                  onClick={handleDownload}
-                  className="mt-7.5 sm:mt-[63px] w-full max-w-[315px] h-[42px] sm:h-[51px] rounded-[3px] border-none bg-[#F47624] text-white text-[15px] sm:text-[21px] font-medium cursor-pointer transition-colors hover:bg-[#E36614] active:scale-[0.99]"
-                >
-                  Download as PDF
-                </button>
-              </>
+                <CertificateVerificationPanel certificate={verification} />
+              </div>
             )}
           </>
         )}
