@@ -24,6 +24,7 @@ interface BadgeData {
 export default function BadgeVerifyPage() {
     const searchParams = useSearchParams();
     const router = useRouter();
+    // The badge ID comes in as ?id= so links can be shared and survive a reload.
     const stateBadgeId = searchParams.get("id") ?? undefined;
 
     const [badgeIdInput, setBadgeIdInput] = useState(stateBadgeId || "");

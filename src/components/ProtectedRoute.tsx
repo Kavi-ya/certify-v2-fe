@@ -7,7 +7,7 @@ import { ADMIN_ROLE } from "../lib/auth";
 import { useAuth } from "../lib/useAuth";
 
 /**
- * Wraps the admin pages (see app/admin/layout.tsx). The backend rejects these calls
+ * Layout route that gates the admin pages. The backend rejects these calls
  * anyway; this stops the UI from rendering a form that can only 401.
  */
 export default function ProtectedRoute({ children }: Readonly<{ children: ReactNode }>) {

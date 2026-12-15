@@ -1,3 +1,4 @@
+"use client";
 
 import { FaFirefoxBrowser } from "react-icons/fa";
 

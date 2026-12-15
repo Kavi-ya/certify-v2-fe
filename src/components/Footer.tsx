@@ -1,3 +1,4 @@
+"use client";
 
 import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
 
