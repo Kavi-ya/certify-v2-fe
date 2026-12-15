@@ -15,8 +15,10 @@ const API = import.meta.env.VITE_PUBLIC_BACKEND_API;
 
 const NOT_FOUND_MESSAGE = "Certificate not found. Please check the ID and try again.";
 const REVOKED_MESSAGE = "This certificate has been revoked and is no longer valid.";
-// Certificate box limits: the original size cap, and the smallest useful size.
-const CERTIFICATE_MAX_HEIGHT = 450;
+// Certificate box limits: the largest size, and the smallest useful size.
+const CERTIFICATE_MAX_HEIGHT = 540;
+// Height cap as a share of the window width (keeps the certificate in proportion on narrow screens).
+const CERTIFICATE_HEIGHT_PER_WIDTH = 0.55;
 const CERTIFICATE_MIN_HEIGHT = 165;
 // Space kept under the Download button so it doesn't touch the footer.
 const BUTTON_BOTTOM_GAP = 16;
@@ -45,14 +47,17 @@ function useFitToScreenHeight(enabled: boolean) {
       const boxTop =
         box.getBoundingClientRect().top - scrollArea.getBoundingClientRect().top + scrollArea.scrollTop;
       const available = scrollArea.clientHeight - boxTop - buttonSpace;
-      // Same width-based cap as before (46.5vw), and never taller than 450px.
-      const cap = Math.min(window.innerWidth * 0.465, CERTIFICATE_MAX_HEIGHT);
+            const cap = Math.min(window.innerWidth * CERTIFICATE_HEIGHT_PER_WIDTH, CERTIFICATE_MAX_HEIGHT);
       setHeight(Math.round(Math.max(CERTIFICATE_MIN_HEIGHT, Math.min(available, cap))));
     };
 
     // ResizeObserver also fires once right away, which gives the first measurement.
+    // The content wrapper is watched too: when something appears above the
+    // certificate (e.g. the admin bar after sign-in is checked), the box moves
+    // down although the scroll area keeps its size.
     const observer = new ResizeObserver(measure);
     observer.observe(scrollArea);
+    if (box.parentElement) observer.observe(box.parentElement);
     window.addEventListener("resize", measure);
     return () => {
       observer.disconnect();
@@ -208,12 +213,12 @@ function PreviewPage() {
   const showAdminPanel = isAdmin && !loading && !error && (verification || revokedWithoutDetails);
 
   return (
-    <section className="flex-1 bg-[#FAFAFA] flex flex-col items-center px-3 pt-7.5 sm:pt-[52px] pb-9 sm:pb-[48px] font-['Poppins',system-ui,sans-serif]">
+    <section className="flex-1 bg-[#FAFAFA] flex flex-col items-center px-3 pt-7.5 sm:pt-8 pb-9 sm:pb-[48px] font-['Poppins',system-ui,sans-serif]">
       <h1 className="m-0 font-semibold text-[24px] sm:text-[45px] leading-[1.2] text-black text-center">
         Certificate Preview
       </h1>
 
-      <div className="w-full max-w-[675px] mt-6 sm:mt-[52px] flex flex-col items-center">
+      <div className="w-full max-w-[820px] mt-6 sm:mt-7 flex flex-col items-center">
         {loading && (
           <div className="flex items-center gap-2.25 py-12 text-[#6D6D6D] text-[14px]">
             <Loader2 className="w-3.75 h-3.75 animate-spin text-[#F47624]" />
@@ -302,7 +307,7 @@ function PreviewPage() {
               <>
                 <div
                   ref={fit.boxRef}
-                  className="w-full h-[min(46.5vw,450px)] min-h-[165px]"
+                  className="w-full h-[min(55vw,540px)] min-h-[165px]"
                   style={fit.height ? { height: fit.height } : undefined}
                 >
                   <PDFViewer url={certificateImg} />
@@ -312,7 +317,7 @@ function PreviewPage() {
                   ref={fit.buttonRef}
                   id="download-certificate-button"
                   onClick={handleDownload}
-                  className="mt-6 sm:mt-8 w-full max-w-[315px] h-[42px] sm:h-[51px] rounded-[3px] border-none bg-[#F47624] text-white text-[15px] sm:text-[21px] font-medium cursor-pointer transition-colors hover:bg-[#E36614] active:scale-[0.99]"
+                  className="mt-5 w-full max-w-[315px] h-[42px] sm:h-[51px] rounded-[3px] border-none bg-[#F47624] text-white text-[15px] sm:text-[21px] font-medium cursor-pointer transition-colors hover:bg-[#E36614] active:scale-[0.99]"
                 >
                   Download as PDF
                 </button>
