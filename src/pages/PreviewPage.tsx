@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { AlertCircle, Ban, CheckCircle2, Loader2, RotateCcw, ShieldCheck, X } from "lucide-react";
 import PDFViewer from "../components/PDFViewer";
@@ -15,6 +15,54 @@ const API = import.meta.env.VITE_PUBLIC_BACKEND_API;
 
 const NOT_FOUND_MESSAGE = "Certificate not found. Please check the ID and try again.";
 const REVOKED_MESSAGE = "This certificate has been revoked and is no longer valid.";
+// Certificate box limits: the original size cap, and the smallest useful size.
+const CERTIFICATE_MAX_HEIGHT = 450;
+const CERTIFICATE_MIN_HEIGHT = 165;
+// Space kept under the Download button so it doesn't touch the footer.
+const BUTTON_BOTTOM_GAP = 16;
+
+/**
+ * Height for the certificate box so that the certificate and the full
+ * Download button fit in the first screen (between header and footer).
+ * Re-measured whenever the scroll area or the window changes size.
+ */
+function useFitToScreenHeight(enabled: boolean) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [height, setHeight] = useState<number | null>(null);
+
+  useEffect(() => {
+    const box = boxRef.current;
+    const scrollArea = box?.closest("main");
+    if (!enabled || !box || !scrollArea) return;
+
+    const measure = () => {
+      const button = buttonRef.current;
+      const buttonSpace = button
+        ? button.offsetHeight + parseFloat(getComputedStyle(button).marginTop || "0") + BUTTON_BOTTOM_GAP
+        : 0;
+      // Distance from the top of the scroll area's content to the box.
+      const boxTop =
+        box.getBoundingClientRect().top - scrollArea.getBoundingClientRect().top + scrollArea.scrollTop;
+      const available = scrollArea.clientHeight - boxTop - buttonSpace;
+      // Same width-based cap as before (46.5vw), and never taller than 450px.
+      const cap = Math.min(window.innerWidth * 0.465, CERTIFICATE_MAX_HEIGHT);
+      setHeight(Math.round(Math.max(CERTIFICATE_MIN_HEIGHT, Math.min(available, cap))));
+    };
+
+    // ResizeObserver also fires once right away, which gives the first measurement.
+    const observer = new ResizeObserver(measure);
+    observer.observe(scrollArea);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [enabled]);
+
+  return { boxRef, buttonRef, height };
+}
+
 const PREVIEW_FAILED_MESSAGE =
   "The certificate details are shown above, but its PDF preview could not be generated right now. Please try again later.";
 
@@ -134,6 +182,8 @@ function PreviewPage() {
   };
 
   const isRevoked = Boolean(verification?.revoked) || revokedWithoutDetails;
+  const showCertificate = Boolean(certificateImg) && !isRevoked && !loading && !error;
+  const fit = useFitToScreenHeight(showCertificate);
 
   const confirmAdminAction = async (reason: string) => {
     if (!adminAction) return;
@@ -250,11 +300,16 @@ function PreviewPage() {
             {/* The certificate itself comes first; its details follow below. */}
             {certificateImg && !isRevoked && (
               <>
-                <div className="w-full h-[min(46.5vw,450px)] min-h-[165px]">
+                <div
+                  ref={fit.boxRef}
+                  className="w-full h-[min(46.5vw,450px)] min-h-[165px]"
+                  style={fit.height ? { height: fit.height } : undefined}
+                >
                   <PDFViewer url={certificateImg} />
                 </div>
 
                 <button
+                  ref={fit.buttonRef}
                   id="download-certificate-button"
                   onClick={handleDownload}
                   className="mt-6 sm:mt-8 w-full max-w-[315px] h-[42px] sm:h-[51px] rounded-[3px] border-none bg-[#F47624] text-white text-[15px] sm:text-[21px] font-medium cursor-pointer transition-colors hover:bg-[#E36614] active:scale-[0.99]"
