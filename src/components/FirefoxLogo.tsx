@@ -1,3 +1,5 @@
+"use client";
+
 import { FaFirefoxBrowser } from "react-icons/fa";
 
 /* Mozilla Firefox SVG logo – used in AppLayout header */

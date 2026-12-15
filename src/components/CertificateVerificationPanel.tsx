@@ -1,3 +1,5 @@
+"use client";
+
 import { BadgeCheck, Ban } from "lucide-react";
 import type { CertificateVerification } from "../lib/certificateVerification";
 

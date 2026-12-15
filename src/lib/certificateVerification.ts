@@ -1,4 +1,4 @@
-const API = import.meta.env.VITE_PUBLIC_BACKEND_API;
+const API = process.env.NEXT_PUBLIC_BACKEND_API;
 
 /** One certificate as GET /certificate/{id} returns it. */
 export interface CertificateVerification {

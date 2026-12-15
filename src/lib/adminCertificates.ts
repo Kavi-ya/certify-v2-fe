@@ -1,6 +1,6 @@
 import authFetch from "./authFetch";
 
-const API = import.meta.env.VITE_PUBLIC_BACKEND_API;
+const API = process.env.NEXT_PUBLIC_BACKEND_API;
 
 /** One row of GET /admin/certificates. */
 export interface AdminCertificate {

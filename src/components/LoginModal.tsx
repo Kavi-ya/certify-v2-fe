@@ -1,7 +1,9 @@
+"use client";
+
 import { useState } from "react";
 import { Loader2, X } from "lucide-react";
 import { AuthError } from "../lib/auth";
-import { useLocation, useNavigate } from "react-router-dom";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "../lib/useAuth";
 
 interface LoginModalProps {
@@ -12,8 +14,8 @@ interface LoginModalProps {
 
 export default function LoginModal({ onClose, reason }: Readonly<LoginModalProps>) {
     const { signIn } = useAuth();
-    const navigate = useNavigate();
-    const { pathname } = useLocation();
+    const router = useRouter();
+    const pathname = usePathname();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
@@ -28,7 +30,7 @@ export default function LoginModal({ onClose, reason }: Readonly<LoginModalProps
             await signIn(email, password);
             // AuthProvider closes the modal once the user is set. Signing in from
             // the home page lands on the dashboard; elsewhere, stay put.
-            if (pathname === "/") navigate("/admin");
+            if (pathname === "/") router.push("/admin");
         } catch (err) {
             setError(
                 err instanceof AuthError ? err.message : "Something went wrong. Please try again.",

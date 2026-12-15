@@ -1,3 +1,5 @@
+"use client";
+
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
     AUTH_CHANGED_EVENT,
@@ -53,6 +55,7 @@ export default function AuthProvider({ children }: Readonly<{ children: ReactNod
     }, []);
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- initial session check
         void verify();
 
         // Same tab: setToken/clearToken. Other tabs: the storage event.

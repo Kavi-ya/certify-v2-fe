@@ -1,7 +1,7 @@
 import authFetch from "./authFetch";
 import { parseCsv } from "./csv";
 
-const API = import.meta.env.VITE_PUBLIC_BACKEND_API;
+const API = process.env.NEXT_PUBLIC_BACKEND_API;
 
 /** Most rows accepted in one upload, to keep a single request reasonable. */
 export const MAX_BULK_ROWS = 1000;

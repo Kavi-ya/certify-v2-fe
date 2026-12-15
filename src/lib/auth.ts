@@ -8,7 +8,7 @@
  */
 
 const RAW_ACCOUNTS_API =
-    import.meta.env.VITE_PUBLIC_ACCOUNTS_API || "https://accounts.sliitmozilla.org/api";
+    process.env.NEXT_PUBLIC_ACCOUNTS_API || "https://accounts.sliitmozilla.org/api";
 
 /** The env var historically pointed at `.../api/login`; accept either form. */
 export const ACCOUNTS_API = RAW_ACCOUNTS_API.replace(/\/+$/, "").replace(/\/login$/, "");

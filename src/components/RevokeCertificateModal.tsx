@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useId, useRef, useState } from "react";
 import { Ban, Loader2, RotateCcw, X } from "lucide-react";
 
