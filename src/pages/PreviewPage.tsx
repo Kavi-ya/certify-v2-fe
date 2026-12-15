@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { AlertCircle, Ban, Loader2 } from "lucide-react";
+import { AlertCircle, Ban, CheckCircle2, Loader2, RotateCcw, ShieldCheck, X } from "lucide-react";
 import PDFViewer from "../components/PDFViewer";
 import CertificateVerificationPanel from "../components/CertificateVerificationPanel";
+import RevokeCertificateModal, { type RevokeAction } from "../components/RevokeCertificateModal";
+import { AdminRequestError, setCertificateRevoked } from "../lib/adminCertificates";
+import { useAuth } from "../lib/useAuth";
 import {
   fetchCertificateVerification,
   type CertificateVerification,
@@ -27,6 +30,13 @@ function PreviewPage() {
   const [previewError, setPreviewError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>("");
+  // Admin-only: revoke/restore. Bumping reloadKey loads the certificate again.
+  const { isAdmin, promptSignIn } = useAuth();
+  const [reloadKey, setReloadKey] = useState(0);
+  const [adminAction, setAdminAction] = useState<RevokeAction | null>(null);
+  const [adminMessage, setAdminMessage] = useState<{ kind: "success" | "error"; text: string } | null>(
+    null,
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -111,7 +121,7 @@ function PreviewPage() {
       controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [certificateId]);
+  }, [certificateId, reloadKey]);
 
   const handleDownload = () => {
     if (!certificateBlob) return;
@@ -124,6 +134,28 @@ function PreviewPage() {
   };
 
   const isRevoked = Boolean(verification?.revoked) || revokedWithoutDetails;
+
+  const confirmAdminAction = async (reason: string) => {
+    if (!adminAction) return;
+    const revoking = adminAction === "revoke";
+    try {
+      const result = await setCertificateRevoked(certificateId, revoking, reason);
+      setAdminMessage({ kind: "success", text: result.message });
+      setAdminAction(null);
+      setReloadKey((n) => n + 1);
+    } catch (err) {
+      if (err instanceof AdminRequestError && (err.status === 404 || err.status === 401)) {
+        setAdminAction(null);
+        setAdminMessage({ kind: "error", text: err.message });
+        if (err.status === 401) promptSignIn();
+        else setReloadKey((n) => n + 1);
+        return;
+      }
+      throw err; // shown inside the dialog
+    }
+  };
+
+  const showAdminPanel = isAdmin && !loading && !error && (verification || revokedWithoutDetails);
 
   return (
     <section className="flex-1 bg-[#FAFAFA] flex flex-col items-center px-3 pt-7.5 sm:pt-[52px] pb-9 sm:pb-[48px] font-['Poppins',system-ui,sans-serif]">
@@ -150,6 +182,66 @@ function PreviewPage() {
             >
               Try another ID
             </button>
+          </div>
+        )}
+
+        {adminMessage && !loading && (
+          <div
+            role={adminMessage.kind === "error" ? "alert" : "status"}
+            className={`w-full mb-4 flex items-start gap-2 px-3 py-2.5 rounded-[6px] text-[13px] border ${
+              adminMessage.kind === "success"
+                ? "bg-[#EEF8F0] border-[#BFE3C7] text-[#1E7B34]"
+                : "bg-[#fdf0ef] border-[#f5c6c2] text-[#c0392b]"
+            }`}
+          >
+            {adminMessage.kind === "success" ? (
+              <CheckCircle2 size={16} className="shrink-0 mt-[1px]" />
+            ) : (
+              <AlertCircle size={16} className="shrink-0 mt-[1px]" />
+            )}
+            <span className="flex-1">{adminMessage.text}</span>
+            <button
+              type="button"
+              aria-label="Dismiss"
+              onClick={() => setAdminMessage(null)}
+              className="p-0 bg-transparent border-none text-current cursor-pointer opacity-70 hover:opacity-100"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        )}
+
+        {showAdminPanel && (
+          <div
+            id="admin-revoke-panel"
+            className="w-full mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-4 py-3 rounded-[10px] bg-white border border-dashed border-[#F7D3B8]"
+          >
+            <span className="flex items-center gap-2 text-[13px] text-[#0F172A]">
+              <ShieldCheck size={16} className="text-[#F47624] shrink-0" />
+              Admin: this certificate is{" "}
+              <strong className={isRevoked ? "text-[#c0392b]" : "text-[#1E7B34]"}>
+                {isRevoked ? "revoked" : "active"}
+              </strong>
+            </span>
+            {isRevoked ? (
+              <button
+                id="admin-restore-button"
+                type="button"
+                onClick={() => setAdminAction("restore")}
+                className="self-start sm:self-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-[6px] border border-[#BFE3C7] bg-white text-[12px] font-medium text-[#1E7B34] cursor-pointer hover:bg-[#EEF8F0]"
+              >
+                <RotateCcw size={13} /> Restore
+              </button>
+            ) : (
+              <button
+                id="admin-revoke-button"
+                type="button"
+                onClick={() => setAdminAction("revoke")}
+                className="self-start sm:self-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-[6px] border border-[#f5c6c2] bg-white text-[12px] font-medium text-[#c0392b] cursor-pointer hover:bg-[#fdf0ef]"
+              >
+                <Ban size={13} /> Revoke
+              </button>
+            )}
           </div>
         )}
 
@@ -195,6 +287,16 @@ function PreviewPage() {
           </>
         )}
       </div>
+
+      {adminAction && (
+        <RevokeCertificateModal
+          action={adminAction}
+          certificateId={certificateId}
+          recipientName={verification?.recipient_name}
+          onConfirm={confirmAdminAction}
+          onClose={() => setAdminAction(null)}
+        />
+      )}
     </section>
   );
 }
