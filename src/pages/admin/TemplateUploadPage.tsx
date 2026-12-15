@@ -46,6 +46,8 @@ export default function TemplateUploadPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [fileError, setFileError] = useState("");
+  // Changing the key remounts the file input, so the same file can be picked again.
+  const [fileInputKey, setFileInputKey] = useState(0);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0] ?? null;
@@ -69,6 +71,7 @@ export default function TemplateUploadPage() {
   const resetForm = () => {
     setFile(null);
     setFileError("");
+    setFileInputKey((k) => k + 1);
     setFontSize("");
     setFontColor("#F47624");
     setNameXPos("");
@@ -212,6 +215,7 @@ export default function TemplateUploadPage() {
                 {file ? file.name : "Click to choose a PDF (max 50MB)"}
               </p>
               <input
+                key={fileInputKey}
                 id="template-file-input"
                 type="file"
                 accept="application/pdf"
