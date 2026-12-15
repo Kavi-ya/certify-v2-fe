@@ -11,6 +11,8 @@ export interface AdminCertificate {
   recipient_name: string;
   recipient_email: string;
   issuer_name?: string | null;
+  event_name?: string | null;
+  event_date?: string | null;
   revoked?: boolean | null;
   revoked_at?: string | null;
   revoked_by?: string | null;

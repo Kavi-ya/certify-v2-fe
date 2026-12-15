@@ -364,7 +364,7 @@ export default function CertificateListPage() {
                       <td className="px-4 py-3">
                         {template?.template_name?.trim() || `#${c.template_id}`}
                       </td>
-                      <td className="px-4 py-3">{template?.event_name || "—"}</td>
+                      <td className="px-4 py-3">{c.event_name || template?.event_name || "—"}</td>
                       <td className="px-4 py-3 whitespace-nowrap">{formatDate(c.created_at)}</td>
                       <td className="px-4 py-3">
                         <StatusBadge certificate={c} />
