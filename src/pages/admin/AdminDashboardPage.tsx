@@ -5,6 +5,7 @@ import {
   AlertCircle,
   ArrowRight,
   FilePlus2,
+  FileSpreadsheet,
   ImagePlus,
   LayoutGrid,
   Loader2,
@@ -88,6 +89,12 @@ const QUICK_ACTIONS = [
     label: "Issue Certificate",
     description: "Generate a certificate for a recipient.",
     icon: FilePlus2,
+  },
+  {
+    to: "/admin/certificates/bulk",
+    label: "Bulk Issue Certificates",
+    description: "Issue certificates to many recipients from a CSV.",
+    icon: FileSpreadsheet,
   },
   {
     to: "/admin/badges/new",
